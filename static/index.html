@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تشخیص چهره">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<title>تشخیص چهره — کلینیک</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/vendor/jquery.min.js"></script>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <p class="eyebrow">مشاوره‌ی کلینیک زیبایی</p>
+    <h1>تشخیص چهره</h1>
+    <p class="subtitle">عکس را بفرستید؛ کیفیت پوست و پیشنهاد درمان را ببینید. تصمیم نهایی با پزشک است.</p>
+  </header>
+
+  <section class="card install-card" id="installCard" hidden>
+    <h2>نصب روی گوشی</h2>
+    <p class="muted" id="installHint">این صفحه را مثل یک اپ روی صفحه‌ی اصلی گوشی نصب کنید تا هر بار با یک لمس باز شود.</p>
+    <button class="btn btn-primary" id="installBtn" type="button" hidden>نصب اپ</button>
+  </section>
+
+  <section class="card upload-card">
+    <div class="photo-box" id="photoBox">
+      <div class="photo-placeholder" id="photoPlaceholder">
+        <span class="photo-icon">◐</span>
+        <p>عکس روبه‌رو با نور خوب</p>
+        <small>سلفی بیمار — صورت کامل در کادر</small>
+      </div>
+      <img id="photoPreview" alt="عکس بیمار" hidden>
+      <div class="scan-line" id="scanLine" hidden></div>
+      <div class="zone-markers" id="zoneMarkers"></div>
+    </div>
+    <div class="upload-actions">
+      <label class="btn btn-primary" for="photoInput">انتخاب عکس</label>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <button class="btn btn-ghost" id="sampleBtn" type="button">عکس نمونه</button>
+      <button class="btn btn-dark" id="analyzeBtn" type="button" disabled>شروع تحلیل</button>
+    </div>
+    <p class="hint" id="uploadHint">اول یک عکس انتخاب کنید.</p>
+  </section>
+
+  <section class="card result-card" id="resultCard" hidden>
+    <div class="score-wrap">
+      <div class="ring" id="glowRing"><span id="glowScore">–</span><small>Glow Score</small></div>
+      <div class="score-text">
+        <h2>امتیاز درخشش پوست</h2>
+        <p>ترکیب آبرسانی، چروک، لک، منافذ، قرمزی، زیر چشم و تقارن — روی همین عکس.</p>
+        <span class="demo-badge" id="analysisBadge">داده‌ی نمایشی — تحلیل واقعی بعد از اتصال درگاه</span>
+      </div>
+    </div>
+    <p class="impression" id="overallImpression" hidden></p>
+    <div class="metrics" id="metrics"></div>
+    <p class="muted" id="qualityNote" hidden></p>
+  </section>
+
+  <section class="card zones-card" id="zonesCard" hidden>
+    <h2>ناحیه‌های صورت</h2>
+    <p class="muted">روی هر چیپ بزنید؛ همان ناحیه روی عکس هم علامت می‌خورد.</p>
+    <div class="chips" id="zoneChips"></div>
+    <p class="zone-note" id="zoneNote"></p>
+  </section>
+
+  <section class="card treatments-card" id="treatmentsCard" hidden>
+    <h2>پیشنهادهای درمان</h2>
+    <p class="muted">هر ۱۰ ناحیه با انتخاب و شدت جداگانه — شدت فقط بصری است: خفیف / ملایم / محسوس. مقدار دقیق را پزشک تعیین می‌کند و برای هر ناحیه مقدارش را هم وارد می‌کند (فیلر با سی‌سی، بوتاکس با یونیت). روی عدد هر ناحیه روی عکس بزنید تا ردیف آن همین‌جا انتخاب شود. پزشک می‌تواند نقطه‌ی جدید هم روی عکس اضافه کند (پایین همین کارت).</p>
+    <div class="treatments" id="treatments"></div>
+    <div class="custom-zones" id="customZones">
+      <h3>نقاط اضافه‌شده توسط پزشک</h3>
+      <p class="muted">روی «افزودن نقطه» بزنید، بعد روی عکس بزنید تا نقطه‌ی جدید (۱۱، ۱۲، …) اضافه شود. برای هر نقطه درمان، شدت و مقدار را انتخاب کنید — مثل ۱۰ ناحیه‌ی دیگر در عکس بعد اعمال می‌شود.</p>
+      <button class="btn btn-ghost" id="addPointBtn" type="button">+ افزودن نقطه روی عکس</button>
+      <p class="muted" id="addPointHint" hidden>حالت افزودن فعال است — روی عکس بزنید تا نقطه اضافه شود؛ برای تمام کردن دوباره همان دکمه را بزنید.</p>
+      <div class="treatments" id="customZoneRows"></div>
+    </div>
+    <div class="do-not-touch" id="doNotTouch" hidden>
+      <h3>ناحیه‌هایی که نباید دست خورد</h3>
+      <ul id="doNotTouchList"></ul>
+    </div>
+  </section>
+
+  <section class="card after-card" id="afterCard" hidden>
+    <h2>پیش‌نمایش «بعد»</h2>
+    <p class="muted">هنوز عکس بعد ساخته نشده است — درمان‌ها را انتخاب کنید و دکمه‌ی زیر را بزنید. مقایسه‌ی قبل و بعد فقط بعد از ساخت عکس واقعی نمایش داده می‌شود.</p>
+    <div id="compareWrap" hidden>
+      <p class="muted">سمت چپ «قبل» است، سمت راست «بعد». اسلایدر را بکشید، یا با دکمه‌ها فقط قبل یا فقط بعد را ببینید؛ برای دیدن جزئیات زوم کنید.</p>
+      <div class="compare" id="compareBox" dir="ltr">
+        <img id="afterImg" alt="پیش‌نمایش بعد">
+        <div class="before-wrap" id="beforeWrap"><img id="beforeImg" alt="قبل"></div>
+        <span class="compare-label before-label">قبل</span>
+        <span class="compare-label after-label">بعد</span>
+        <div class="compare-divider" id="compareDivider"><span class="compare-handle">↔</span></div>
+        <input type="range" id="compareSlider" min="0" max="100" value="50" aria-label="مقایسه قبل و بعد">
+      </div>
+      <div class="compare-toggles">
+        <button class="btn btn-ghost" id="compareBeforeBtn" type="button">فقط قبل</button>
+        <button class="btn btn-ghost" id="compareSplitBtn" type="button">نصف‌نصف</button>
+        <button class="btn btn-ghost" id="compareAfterBtn" type="button">فقط بعد</button>
+      </div>
+      <div class="zoom-controls">
+        <button class="btn btn-ghost" id="zoomOut" type="button">−</button>
+        <input type="range" id="zoomSlider" min="1" max="3" step="0.25" value="1" aria-label="زوم">
+        <button class="btn btn-ghost" id="zoomIn" type="button">+</button>
+        <button class="btn btn-ghost" id="zoomReset" type="button">بازنشانی زوم</button>
+        <span id="zoomLabel">زوم: ۱×</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="simulateBtn" type="button">ساخت عکس واقعی «بعد»</button>
+    <p class="muted" id="simulateStatus">عکس بعد فقط بعد از زدن دکمه ساخته و نمایش داده می‌شود. هر عکس واقعی با مدل پرو حدود ۰٫۱۳ تا ۰٫۲۵ دلار هزینه دارد.</p>
+  </section>
+
+  <section class="card plan-card" id="planCard" hidden>
+    <h2>برنامه‌ی انتخابی پزشک</h2>
+    <p id="planSummary">هنوز درمانی انتخاب نشده است.</p>
+    <ul id="planList"></ul>
+  </section>
+
+  <p class="disclaimer">پیش‌نمایش و تحلیل، نمایشی است و تضمین نتیجه نیست؛ تشخیص و مقدار دقیق (واحد / حجم) فقط با پزشک است.</p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
